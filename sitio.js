@@ -43,7 +43,7 @@
   // Cuando AdSense apruebe la web: poner aquí el código de la cuenta y el de cada hueco.
   // Mientras esté vacío no se carga nada de Google y los huecos no se ven.
   const CLIENTE = '';   // 'ca-pub-0000000000000000'
-  const HUECOS = { inicio: '', colorear: '', pollitos: '', historia: '' };
+  const HUECOS = { inicio: '', colorear: '', juegos: '', pollitos: '', tanque: '', batalla: '', historia: '' };
   if (CLIENTE) {
     const s = document.createElement('script');
     s.async = true; s.crossOrigin = 'anonymous';
