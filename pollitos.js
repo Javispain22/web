@@ -85,7 +85,7 @@
   addEventListener('keyup', ev => { if (['ArrowLeft', 'ArrowRight', 'a', 'd'].includes(ev.key)) tecla = 0; });
   $('jugar').addEventListener('click', empieza);
   $('retar').addEventListener('click', async () => {
-    const t = `He salvado a ${puntos} pollitos con el Capitán Bara. ¿Y tú?`, url = 'https://capycolor.es/pollitos.html';
+    const t = `He salvado a ${puntos} pollito${puntos === 1 ? '' : 's'} con el Capitán Bara. ¿Y tú?`, url = 'https://capycolor.es/pollitos.html';
     if (navigator.share) { try { await navigator.share({ text: t, url }); } catch { } return; }
     try { await navigator.clipboard.writeText(t + ' ' + url); $('retar').textContent = 'Copiado, pégalo donde quieras'; } catch { $('retar').textContent = 'capycolor.es/pollitos.html'; }
   });
