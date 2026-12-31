@@ -55,4 +55,44 @@
     googlefc.callbackQueue = googlefc.callbackQueue || [];
     document.getElementById('permiso').addEventListener('click', () => googlefc.callbackQueue.push(() => googlefc.showRevocationMessage()));
   }
+
+  // ---- visitas (Google Analytics): solo si la persona dice que sí ----
+  const medir = document.querySelector('meta[name="capy-visitas"]');
+  const leo = () => { try { return localStorage.getItem('capy_visitas'); } catch (e) { return null; } };
+  const mide = () => {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    gtag('js', new Date());
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=' + medir.content;
+    document.head.append(s);
+  };
+  const pregunta = () => {
+    if (document.querySelector('.galletas')) return;
+    const d = document.createElement('section');
+    d.className = 'galletas'; d.setAttribute('aria-label', 'Permiso de cookies');
+    d.innerHTML = '<p>¿Nos dejas contar tu visita? Usamos cookies de Google Analytics para saber qué juegos gustan más. <a href="privacidad.html">Más información</a></p><div><button type="button" class="boton" data-si="no">Rechazar</button><button type="button" class="boton" data-si="si">Aceptar</button></div>';
+    d.addEventListener('click', e => {
+      const q = e.target.dataset.si;
+      if (!q) return;
+      const antes = leo();
+      try { localStorage.setItem('capy_visitas', q); } catch (x) {}
+      d.remove();
+      if (q === 'si' && antes !== 'si') mide();
+      if (q === 'no' && antes === 'si') {
+        for (const c of document.cookie.split('; ')) {
+          const n = c.split('=')[0];
+          if (n.startsWith('_ga')) for (const h of ['', '; domain=.' + location.hostname, '; domain=' + location.hostname]) document.cookie = n + '=; path=/; max-age=0' + h;
+        }
+        location.reload();
+      }
+    });
+    document.body.append(d);
+  };
+  if (medir) {
+    const q = leo();
+    if (q === 'si') mide(); else if (q !== 'no') pregunta();
+    document.getElementById('galletas').addEventListener('click', pregunta);
+  }
 })();
