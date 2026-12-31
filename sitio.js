@@ -3,26 +3,22 @@
   const raiz = document.documentElement;
   const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-  // ---- la hoja que da color al pueblo ----
+  // ---- la pandilla de la portada: tócalos y saltan y hablan ----
   const escena = document.getElementById('escena');
   if (escena) {
-    raiz.classList.add('js');
-    const hoja = document.getElementById('hoja');
-    const pintar = () => {
-      if (escena.classList.contains('viva')) return;
-      const e = escena.getBoundingClientRect(), h = hoja.getBoundingClientRect();
-      const x = h.left + h.width / 2 - e.left, y = h.top + h.height / 2 - e.top;
-      escena.style.setProperty('--x', x + 'px');
-      escena.style.setProperty('--y', y + 'px');
-      escena.style.setProperty('--lleno', Math.hypot(Math.max(x, e.width - x), Math.max(y, e.height - y)) + 20 + 'px');
-      escena.offsetWidth;
-      escena.classList.add('viva');
-      setTimeout(() => escena.classList.add('quieta'), quieto ? 0 : 1800);
-    };
-    hoja.addEventListener('click', pintar);
-    if (quieto) pintar(); else setTimeout(pintar, 5000);
+    const dice = document.getElementById('dice'), grupo = escena.querySelector('.pandilla');
+    let calla;
+    for (const p of escena.querySelectorAll('.pj')) p.addEventListener('click', () => {
+      p.classList.remove('salta'); p.offsetWidth; if (!quieto) p.classList.add('salta');
+      dice.textContent = p.dataset.di; dice.hidden = false;
+      const ancho = dice.offsetWidth / 2 + 8, g = grupo.getBoundingClientRect();
+      const x = Math.max(ancho - g.left, Math.min(p.offsetLeft + p.offsetWidth / 2, innerWidth - g.left - ancho));
+      const y = Math.min(grupo.offsetHeight - p.offsetTop - p.offsetHeight * .12, escena.offsetHeight - dice.offsetHeight - 8);
+      dice.style.setProperty('--dx', x + 'px'); dice.style.setProperty('--dy', y + 'px');
+      clearTimeout(calla); calla = setTimeout(() => { dice.hidden = true; }, 2600);
+    });
     // Los ojos siguen al ratón o al dedo, y parpadea.
-    const ojos = [...escena.querySelectorAll('.color .ojo')], bara = escena.querySelector('svg.bara');
+    const ojos = [...escena.querySelectorAll('.ojo')], bara = escena.querySelector('svg.bara');
     addEventListener('pointermove', ev => {
       const r = bara.getBoundingClientRect();
       const dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height * .25), d = Math.hypot(dx, dy) || 1, k = Math.min(9, d / 30);
