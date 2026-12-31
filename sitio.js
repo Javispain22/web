@@ -36,21 +36,23 @@
   });
 
   // ---- anuncios ----
-  // Cuando AdSense apruebe la web: poner aquí el código de la cuenta y el de cada hueco.
-  // Mientras esté vacío no se carga nada de Google y los huecos no se ven.
-  const CLIENTE = '';   // 'ca-pub-0000000000000000'
-  const HUECOS = { inicio: '', colorear: '', juegos: '', pollitos: '', tanque: '', batalla: '', historia: '' };
-  if (CLIENTE) {
+  // Se encienden y se apagan en haz.py (PUBLI). Apagados, no se carga nada de Google.
+  const publi = document.querySelector('meta[name="capy-publi"]');
+  if (publi) {
+    const cliente = document.querySelector('meta[name="google-adsense-account"]').content;
+    const [deJuegos, dePaginas] = publi.content.split(',');
     const s = document.createElement('script');
     s.async = true; s.crossOrigin = 'anonymous';
-    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + CLIENTE;
+    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + cliente;
     document.head.append(s);
     for (const a of document.querySelectorAll('.anuncio')) {
-      const id = HUECOS[a.dataset.hueco];
-      if (!id) continue;
+      const id = ['colorear', 'pollitos', 'tanque', 'batalla'].includes(a.dataset.hueco) ? deJuegos : dePaginas;
       a.hidden = false;
-      a.innerHTML = `<ins class="adsbygoogle" style="display:block" data-ad-client="${CLIENTE}" data-ad-slot="${id}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+      a.innerHTML = `<ins class="adsbygoogle" style="display:block" data-ad-client="${cliente}" data-ad-slot="${id}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     }
+    window.googlefc = window.googlefc || {};
+    googlefc.callbackQueue = googlefc.callbackQueue || [];
+    document.getElementById('permiso').addEventListener('click', () => googlefc.callbackQueue.push(() => googlefc.showRevocationMessage()));
   }
 })();
